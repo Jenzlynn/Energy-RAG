@@ -44,28 +44,46 @@ def generate_answer(question, context):
 
     return answer
 
-# Test complete RAG pipeline
-question = "Hvilke udfordringer skaber den grønne omstilling for elsystemet?"
+def answer_question(question):
+    # Find de mest relevante tekststykker
+    retrieved_chunks = retrieve_chunks(question, top_k=10)
 
-# Retrieve relevant chunks
-retrieved_chunks = retrieve_chunks(question, top_k=10)
+    # Saml tekststykkerne til én tekst med kildeoplysninger
+    context = "\n\n".join(
+        f"Kilde: {chunk['filename']}, side {chunk['page_number']}\n"
+        f"Tekst: {chunk['text']}"
+        for chunk in retrieved_chunks
+    )
 
-# Show retrieved chunks
-for chunk in retrieved_chunks:
-    print("\nFil:", chunk["filename"])
-    print("Side:", chunk["page_number"])
-    print("Tekst:", chunk["text"])
+    # Få Claude til at skrive svaret
+    answer = generate_answer(question, context)
 
-# Combine retrieved chunks with source information
-context = "\n\n".join(
-    f"Kilde: {chunk['filename']}, side {chunk['page_number']}\n"
-    f"Tekst: {chunk['text']}"
-    for chunk in retrieved_chunks
-)
+    return answer
 
-# Generate answer using Claude
-answer = generate_answer(question, context)
+if __name__ == "__main__":
 
-print("Spørgsmål:", question)
-print("\nSvar fra Claude:")
-print(answer)
+    # Test complete RAG pipeline
+    question = "Hvilke udfordringer skaber den grønne omstilling for elsystemet?"
+
+    # Retrieve relevant chunks
+    retrieved_chunks = retrieve_chunks(question, top_k=10)
+
+    # Show retrieved chunks
+    for chunk in retrieved_chunks:
+        print("\nFil:", chunk["filename"])
+        print("Side:", chunk["page_number"])
+        print("Tekst:", chunk["text"])
+
+    # Combine retrieved chunks with source information
+    context = "\n\n".join(
+        f"Kilde: {chunk['filename']}, side {chunk['page_number']}\n"
+        f"Tekst: {chunk['text']}"
+        for chunk in retrieved_chunks
+    )
+
+    # Generate answer using Claude
+    answer = generate_answer(question, context)
+
+    print("Spørgsmål:", question)
+    print("\nSvar fra Claude:")
+    print(answer)

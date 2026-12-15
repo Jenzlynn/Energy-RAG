@@ -3,3 +3,5 @@ sentence-transformers
 numpy
 anthropic
 python-dotenv
+fastapi
+uvicorn
