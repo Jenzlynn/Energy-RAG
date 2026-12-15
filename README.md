@@ -32,6 +32,8 @@ Spørgsmål → embedding → cosine similarity mod alle chunks → top 10 chunk
 | Embeddings | `paraphrase-multilingual-MiniLM-L12-v2` (Sentence Transformers) | Understøtter dansk, kører lokalt og er gratis |
 | Søgning | NumPy og cosine similarity | Med under 1.000 chunks er det hurtigt nok uden en vektordatabase |
 | Generering | Claude Haiku 4.5 (Anthropic API) | Hurtig og billig, og følger instruktioner om kun at bruge den givne kontekst |
+| API | FastAPI | Gør systemet tilgængeligt for andre programmer og giver automatisk dokumentation |
+| Container | Docker | Pakker projektet med Python og alle biblioteker, så det kører ens på enhver maskine |
 
 ## Data
 
@@ -106,6 +108,23 @@ python src/evaluation.py
 
 Chunk-størrelsen sættes i både `src/chunking.py` og `src/embedding.py`, og de to skal matche.
 
+### Start API'et
+
+```
+uvicorn api:app --app-dir src
+```
+
+Åbn http://127.0.0.1:8000/docs for at stille spørgsmål via browseren.
+
+### Kør med Docker
+
+```
+docker build -t energy-rag .
+docker run --env-file .env -p 8000:8000 energy-rag
+```
+
+API-nøglen gives til containeren, når den startes, og bliver ikke bygget ind i image'et.
+
 ## Projektstruktur
 
 ```
@@ -119,6 +138,8 @@ Energy-RAG/
 │   ├── chunking.py           # Deler teksten i chunks
 │   ├── embedding.py          # Laver embeddings og finder relevante chunks
 │   ├── generation.py         # Sender spørgsmål og kontekst til Claude
-│   └── evaluation.py         # Måler Recall@5 og MRR
+│   ├── evaluation.py         # Måler Recall@5 og MRR
+│   └── api.py                # FastAPI-endpoint
+├── Dockerfile
 └── requirements.txt
 ```
