@@ -1,0 +1,63 @@
+[
+    {
+        "question": "Hvad er Energinets ansvar i det danske elsystem?",
+        "expected_sources": [
+            "redegørelse for elforsyningsikkerhed2025.pdf",
+            "Introducerende sammenfatning.pdf"
+        ]
+    },
+    {
+        "question": "Hvilke udfordringer skaber den grønne omstilling for elsystemet?",
+        "expected_sources": [
+            "langsigted udviklingsrappor 2024.pdf"
+        ]
+    },
+    {
+        "question": "Hvilke tre elementer består et tilbageførelsesanlæg af?",
+        "expected_sources": [
+            "langsigted udviklingsrappor 2024.pdf"
+        ]
+    },
+    {
+        "question": "Hvilket planlægningsmål for afbrudsminutter anbefaler Energinet for 2035?",
+        "expected_sources": [
+            "redegørelse for elforsyningsikkerhed2025.pdf"
+        ]
+    },
+    {
+        "question": "Hvor længe kan en elforbruger maksimalt være uden strøm ved en rullende brownout?",
+        "expected_sources": [
+            "redegørelse for elforsyningsikkerhed2025.pdf"
+        ]
+    },
+    {
+        "question": "Hvilket planlægningsmål for afbrudsminutter anbefaler Energinet for 2036?",
+        "expected_sources": [
+            "redegørelse for elforsyningsikkerhed2026.pdf"
+        ]
+    },
+    {
+        "question": "Hvor meget CO2 skal Aalborg Portland som minimum fange i AF26?",
+        "expected_sources": [
+            "Energiforbrug i husholdninger og erhverv.pdf"
+        ]
+    },
+    {
+        "question": "Hvordan udvikler ledningsgasforbruget i husholdninger og erhverv sig fra 2025 til 2050 i AF25?",
+        "expected_sources": [
+            "Forbrug i husholdninger og erhverv.pdf"
+        ]
+    },
+    {
+        "question": "Hvem udarbejder Analyseforudsætninger til Energinet, og hvor ofte?",
+        "expected_sources": [
+            "Introducerende sammenfatning.pdf"
+        ]
+    },
+    {
+        "question": "Hvad er den forventede gennemsnitlige elpris i DK1 i 2030?",
+        "expected_sources": [
+            "Systemudvikling.pdf"
+        ]
+    }
+]
