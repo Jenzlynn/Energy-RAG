@@ -4,6 +4,10 @@ Et RAG-system (Retrieval-Augmented Generation), der besvarer spørgsmål om det 
 
 Projektet er bygget uden RAG-frameworks som LangChain. Hvert trin er skrevet i ren Python, så det er tydeligt, hvad der sker fra PDF til svar.
 
+**Prøv det:** [energy-rag-api.wonderfulstone-3e7a1746.northeurope.azurecontainerapps.io/docs](https://energy-rag-api.wonderfulstone-3e7a1746.northeurope.azurecontainerapps.io/docs)
+
+Klik på `GET /ask`, derefter *Try it out*, skriv et spørgsmål og klik *Execute*. Appen slukker, når den ikke bruges, så det første svar efter en pause kan tage op til et par minutter.
+
 ## Eksempel
 
 **Spørgsmål:** Hvad er den forventede gennemsnitlige elpris i DK1 i 2030?
@@ -34,6 +38,7 @@ Spørgsmål → embedding → cosine similarity mod alle chunks → top 10 chunk
 | Generering | Claude Haiku 4.5 (Anthropic API) | Hurtig og billig, og følger instruktioner om kun at bruge den givne kontekst |
 | API | FastAPI | Gør systemet tilgængeligt for andre programmer og giver automatisk dokumentation |
 | Container | Docker | Pakker projektet med Python og alle biblioteker, så det kører ens på enhver maskine |
+| Hosting | Azure Container Apps | Kører containeren i skyen og slukker den, når den ikke bruges |
 
 ## Data
 
@@ -70,8 +75,9 @@ Ulempen viste sig på brede spørgsmål. Med 5 chunks af 50 ord fik Claude for l
 - **Lille evalueringssæt.** 10 spørgsmål er for få til sikre konklusioner. Én placering mere eller mindre flytter MRR med omkring 0,05.
 - **Facit på dokumentniveau.** Evalueringen tjekker, om det rigtige dokument findes, ikke om den rigtige side eller passage findes.
 - **Tabeller.** Tabeller i PDF'erne bliver til flad tekst, som er sværere at søge i.
-- **Kildehenvisninger.** Claude retter nogle gange stavemåden i filnavne, så henvisningen ikke matcher filnavnet præcist.
+- **Kildehenvisninger.** Stikprøver viser, at Claude nogle gange retter stavemåden i filnavne og i enkelte tilfælde sætter den forkerte kilde på en korrekt oplysning. Et næste skridt kunne være at returnere de anvendte tekststykker sammen med svaret, så brugeren selv kan tjekke dem.
 - **Chunking ignorerer struktur.** Teksten deles efter antal ord inden for hver side, ikke efter afsnit eller overskrifter.
+- **Opstartstid i skyen.** Appen skalerer ned til nul, når den ikke bruges. Ved næste forespørgsel skal containeren starte og indlæse embedding-modellen igen.
 
 ## Kør projektet
 
@@ -124,6 +130,18 @@ docker run --env-file .env -p 8000:8000 energy-rag
 ```
 
 API-nøglen gives til containeren, når den startes, og bliver ikke bygget ind i image'et.
+
+### Deploy til Azure Container Apps
+
+Containeren bygges lokalt, sendes til Azure Container Registry og køres i Azure Container Apps. API-nøglen gemmes som en hemmelighed i Azure.
+
+```
+az acr login --name <registry>
+docker tag energy-rag <registry>.azurecr.io/energy-rag:v1
+docker push <registry>.azurecr.io/energy-rag:v1
+
+az containerapp create --name energy-rag-api --resource-group <resource-group> --environment <environment> --image <registry>.azurecr.io/energy-rag:v1 --registry-server <registry>.azurecr.io --target-port 8000 --ingress external --cpu 1.0 --memory 2.0Gi --min-replicas 0 --max-replicas 1 --secrets anthropic-key=<api-nøgle> --env-vars ANTHROPIC_API_KEY=secretref:anthropic-key
+```
 
 ## Projektstruktur
 
